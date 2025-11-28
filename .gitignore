@@ -1,0 +1,14 @@
+# Dependency directories (Folder module yang berat, bisa diinstall ulang pakai npm install)
+node_modules/
+
+# Environment variables (SANGAT PENTING: Biar password/API Key tidak bocor ke publik)
+.env
+
+# Logs (Catatan error dari npm)
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# System Files (File sampah dari Mac/Windows)
+.DS_Store
+Thumbs.db

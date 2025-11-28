@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Motor Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .api-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .api-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .endpoint-group {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .endpoint-group:last-child {
+            border-bottom: none;
+        }
+
+        .endpoint-group h3 {
+            color: #764ba2;
+            font-size: 1em;
+            margin: 15px 0 10px 0;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="file"] {
+            padding: 8px;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        input[type="file"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-get {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-get:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-post {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-post:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn-put {
+            background: #FF9800;
+            color: white;
+        }
+
+        .btn-put:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .response-container {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            border-left: 4px solid #667eea;
+        }
+
+        .response-container h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        pre {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            overflow-x: auto;
+            color: #333;
+        }
+
+        .response-status {
+            margin: 10px 0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .status-success {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .status-error {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .status-pending {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .file-name-display {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+            padding: 5px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 10px 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.8em;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏍️ API Motor Test Dashboard</h1>
+
+        <div class="api-grid">
+            <!-- BRANDS API -->
+            <div class="api-card">
+                <h2>Brands</h2>
+
+                <!-- GET All Brands -->
+                <div class="endpoint-group">
+                    <h3>📖 GET All Brands</h3>
+                    <div class="button-group">
+                        <button class="btn-get" onclick="testBrandsGetAll()">GET All</button>
+                    </div>
+                    <div class="response-container" id="brandGetAllResponse"></div>
+                </div>
+
+                <!-- CREATE Brand Tabs -->
+                <div class="endpoint-group">
+                    <h3>➕ CREATE Brand</h3>
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchBrandTab(event, 'brandText')">Text Only</button>
+                        <button class="tab" onclick="switchBrandTab(event, 'brandImage')">With Image</button>
+                    </div>
+
+                    <!-- Text Only -->
+                    <div id="brandText" class="tab-content active">
+                        <div class="input-group">
+                            <label>Brand Name:</label>
+                            <input type="text" id="brandName" placeholder="e.g., Honda">
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-post" onclick="testBrandsCreate()">CREATE</button>
+                        </div>
+                        <div class="response-container" id="brandCreateResponse"></div>
+                    </div>
+
+                    <!-- With Image -->
+                    <div id="brandImage" class="tab-content">
+                        <div class="input-group">
+                            <label>Brand Name:</label>
+                            <input type="text" id="brandNameImg" placeholder="e.g., Honda">
+                        </div>
+                        <div class="input-group">
+                            <label>Brand Image:</label>
+                            <input type="file" id="brandImageFile" accept="image/*" onchange="updateFileName(this, 'brandImageName')">
+                            <div class="file-name-display" id="brandImageName">No file selected</div>
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-post" onclick="testBrandsCreateWithImage()">CREATE WITH IMAGE</button>
+                        </div>
+                        <div class="response-container" id="brandCreateImageResponse"></div>
+                    </div>
+                </div>
+
+                <!-- UPDATE Brand Tabs -->
+                <div class="endpoint-group">
+                    <h3>✏️ UPDATE Brand</h3>
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchBrandTab(event, 'brandUpdateText')">Text Only</button>
+                        <button class="tab" onclick="switchBrandTab(event, 'brandUpdateImage')">With Image</button>
+                    </div>
+
+                    <!-- Text Only -->
+                    <div id="brandUpdateText" class="tab-content active">
+                        <div class="input-group">
+                            <label>Brand ID:</label>
+                            <input type="text" id="brandUpdateId" placeholder="e.g., 1">
+                        </div>
+                        <div class="input-group">
+                            <label>Brand Name:</label>
+                            <input type="text" id="brandUpdateName" placeholder="e.g., Honda Updated">
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-put" onclick="testBrandsUpdate()">UPDATE</button>
+                        </div>
+                        <div class="response-container" id="brandUpdateResponse"></div>
+                    </div>
+
+                    <!-- With Image -->
+                    <div id="brandUpdateImage" class="tab-content">
+                        <div class="input-group">
+                            <label>Brand ID:</label>
+                            <input type="text" id="brandUpdateIdImg" placeholder="e.g., 1">
+                        </div>
+                        <div class="input-group">
+                            <label>Brand Name:</label>
+                            <input type="text" id="brandUpdateNameImg" placeholder="e.g., Honda Updated">
+                        </div>
+                        <div class="input-group">
+                            <label>Brand Image:</label>
+                            <input type="file" id="brandUpdateImageFile" accept="image/*" onchange="updateFileName(this, 'brandUpdateImageName')">
+                            <div class="file-name-display" id="brandUpdateImageName">No file selected</div>
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-put" onclick="testBrandsUpdateWithImage()">UPDATE WITH IMAGE</button>
+                        </div>
+                        <div class="response-container" id="brandUpdateImageResponse"></div>
+                    </div>
+                </div>
+
+                <!-- DELETE Brand -->
+                <div class="endpoint-group">
+                    <h3>🗑️ DELETE Brand</h3>
+                    <div class="input-group">
+                        <label>Brand ID:</label>
+                        <input type="text" id="brandDeleteId" placeholder="e.g., 1">
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-delete" onclick="testBrandsDelete()">DELETE</button>
+                    </div>
+                    <div class="response-container" id="brandDeleteResponse"></div>
+                </div>
+            </div>
+
+            <!-- MOTORCYCLES API -->
+            <div class="api-card">
+                <h2>Motorcycles</h2>
+
+                <!-- GET All Motorcycles -->
+                <div class="endpoint-group">
+                    <h3>📖 GET All Motorcycles</h3>
+                    <div class="button-group">
+                        <button class="btn-get" onclick="testMotorcyclesGetAll()">GET All</button>
+                    </div>
+                    <div class="response-container" id="motorcycleGetAllResponse"></div>
+                </div>
+
+                <!-- CREATE Motorcycle Tabs -->
+                <div class="endpoint-group">
+                    <h3>➕ CREATE Motorcycle</h3>
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchMotorcycleTab(event, 'motorcycleText')">Text Only</button>
+                        <button class="tab" onclick="switchMotorcycleTab(event, 'motorcycleImage')">With Image</button>
+                    </div>
+
+                    <!-- Text Only -->
+                    <div id="motorcycleText" class="tab-content active">
+                        <div class="input-group">
+                            <label>Motorcycle Data (JSON):</label>
+                            <textarea id="motorcycleCreateData" placeholder='{"name": "CB500", "brand_id": 1, "year": 2023}' spellcheck="false"></textarea>
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-post" onclick="testMotorcyclesCreate()">CREATE</button>
+                        </div>
+                        <div class="response-container" id="motorcycleCreateResponse"></div>
+                    </div>
+
+                    <!-- With Image -->
+                    <div id="motorcycleImage" class="tab-content">
+                        <div class="input-group">
+                            <label>Motorcycle Name:</label>
+                            <input type="text" id="motorcycleNameImg" placeholder="e.g., CB500">
+                        </div>
+                        <div class="input-group">
+                            <label>Brand ID:</label>
+                            <input type="number" id="motorcycleBrandIdImg" placeholder="e.g., 1">
+                        </div>
+                        <div class="input-group">
+                            <label>Year:</label>
+                            <input type="number" id="motorcycleYearImg" placeholder="e.g., 2023">
+                        </div>
+                        <div class="input-group">
+                            <label>Motorcycle Image:</label>
+                            <input type="file" id="motorcycleImageFile" accept="image/*" onchange="updateFileName(this, 'motorcycleImageName')">
+                            <div class="file-name-display" id="motorcycleImageName">No file selected</div>
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-post" onclick="testMotorcyclesCreateWithImage()">CREATE WITH IMAGE</button>
+                        </div>
+                        <div class="response-container" id="motorcycleCreateImageResponse"></div>
+                    </div>
+                </div>
+
+                <!-- UPDATE Motorcycle Tabs -->
+                <div class="endpoint-group">
+                    <h3>✏️ UPDATE Motorcycle</h3>
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchMotorcycleTab(event, 'motorcycleUpdateText')">Text Only</button>
+                        <button class="tab" onclick="switchMotorcycleTab(event, 'motorcycleUpdateImage')">With Image</button>
+                    </div>
+
+                    <!-- Text Only -->
+                    <div id="motorcycleUpdateText" class="tab-content active">
+                        <div class="input-group">
+                            <label>Motorcycle ID:</label>
+                            <input type="text" id="motorcycleUpdateId" placeholder="e.g., 1">
+                        </div>
+                        <div class="input-group">
+                            <label>Motorcycle Data (JSON):</label>
+                            <textarea id="motorcycleUpdateData" placeholder='{"name": "CB500 Updated", "year": 2024}' spellcheck="false"></textarea>
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-put" onclick="testMotorcyclesUpdate()">UPDATE</button>
+                        </div>
+                        <div class="response-container" id="motorcycleUpdateResponse"></div>
+                    </div>
+
+                    <!-- With Image -->
+                    <div id="motorcycleUpdateImage" class="tab-content">
+                        <div class="input-group">
+                            <label>Motorcycle ID:</label>
+                            <input type="text" id="motorcycleUpdateIdImg" placeholder="e.g., 1">
+                        </div>
+                        <div class="input-group">
+                            <label>Motorcycle Name:</label>
+                            <input type="text" id="motorcycleUpdateNameImg" placeholder="e.g., CB500 Updated">
+                        </div>
+                        <div class="input-group">
+                            <label>Motorcycle Image:</label>
+                            <input type="file" id="motorcycleUpdateImageFile" accept="image/*" onchange="updateFileName(this, 'motorcycleUpdateImageName')">
+                            <div class="file-name-display" id="motorcycleUpdateImageName">No file selected</div>
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-put" onclick="testMotorcyclesUpdateWithImage()">UPDATE WITH IMAGE</button>
+                        </div>
+                        <div class="response-container" id="motorcycleUpdateImageResponse"></div>
+                    </div>
+                </div>
+
+                <!-- DELETE Motorcycle -->
+                <div class="endpoint-group">
+                    <h3>🗑️ DELETE Motorcycle</h3>
+                    <div class="input-group">
+                        <label>Motorcycle ID:</label>
+                        <input type="text" id="motorcycleDeleteId" placeholder="e.g., 1">
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-delete" onclick="testMotorcyclesDelete()">DELETE</button>
+                    </div>
+                    <div class="response-container" id="motorcycleDeleteResponse"></div>
+                </div>
+            </div>
+
+            <!-- REVIEWS API -->
+            <div class="api-card">
+                <h2>Reviews</h2>
+
+                <!-- GET All Reviews -->
+                <div class="endpoint-group">
+                    <h3>📖 GET All Reviews</h3>
+                    <div class="button-group">
+                        <button class="btn-get" onclick="testReviewsGetAll()">GET All</button>
+                    </div>
+                    <div class="response-container" id="reviewGetAllResponse"></div>
+                </div>
+
+                <!-- POST Create Review -->
+                <div class="endpoint-group">
+                    <h3>➕ POST Create Review</h3>
+                    <div class="input-group">
+                        <label>Review Data (JSON):</label>
+                        <textarea id="reviewCreateData" placeholder='{"motorcycle_id": 1, "rating": 5, "comment": "Great bike!"}' spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-post" onclick="testReviewsCreate()">CREATE</button>
+                    </div>
+                    <div class="response-container" id="reviewCreateResponse"></div>
+                </div>
+
+                <!-- PUT Update Review -->
+                <div class="endpoint-group">
+                    <h3>✏️ PUT Update Review</h3>
+                    <div class="input-group">
+                        <label>Review ID:</label>
+                        <input type="text" id="reviewUpdateId" placeholder="e.g., 1">
+                    </div>
+                    <div class="input-group">
+                        <label>Review Data (JSON):</label>
+                        <textarea id="reviewUpdateData" placeholder='{"rating": 4, "comment": "Good bike!"}' spellcheck="false"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-put" onclick="testReviewsUpdate()">UPDATE</button>
+                    </div>
+                    <div class="response-container" id="reviewUpdateResponse"></div>
+                </div>
+
+                <!-- DELETE Review -->
+                <div class="endpoint-group">
+                    <h3>🗑️ DELETE Review</h3>
+                    <div class="input-group">
+                        <label>Review ID:</label>
+                        <input type="text" id="reviewDeleteId" placeholder="e.g., 1">
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-delete" onclick="testReviewsDelete()">DELETE</button>
+                    </div>
+                    <div class="response-container" id="reviewDeleteResponse"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        function switchBrandTab(e, contentId) {
+            // Hide all
+            document.querySelectorAll('#brandText, #brandImage, #brandUpdateText, #brandUpdateImage').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Show selected
+            document.getElementById(contentId).classList.add('active');
+            // Update active tab
+            e.target.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            e.target.classList.add('active');
+        }
+
+        function switchMotorcycleTab(e, contentId) {
+            // Find parent endpoint-group and hide all tabs in it
+            const parent = e.target.closest('.endpoint-group');
+            parent.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Show selected
+            document.getElementById(contentId).classList.add('active');
+            // Update active tab
+            parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            e.target.classList.add('active');
+        }
+
+        function updateFileName(input, displayId) {
+            const display = document.getElementById(displayId);
+            display.textContent = input.files.length > 0 ? input.files[0].name : 'No file selected';
+        }
+
+        // Utility function untuk display response
+        function displayResponse(elementId, status, data, isError = false) {
+            const element = document.getElementById(elementId);
+            const statusClass = isError ? 'status-error' : 'status-success';
+            const statusText = isError ? '❌ ERROR' : '✅ SUCCESS';
+            
+            element.innerHTML = `
+                <h4>Response:</h4>
+                <div class="response-status ${statusClass}">
+                    ${statusText} - Status: ${status}
+                </div>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+        }
+
+        function displayLoading(elementId) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `
+                <h4>Response:</h4>
+                <div class="response-status status-pending">⏳ Loading...</div>
+            `;
+        }
+
+        // ===== BRANDS API =====
+        async function testBrandsGetAll() {
+            displayLoading('brandGetAllResponse');
+            try {
+                const response = await fetch(`${API_BASE}/brands`);
+                const data = await response.json();
+                displayResponse('brandGetAllResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('brandGetAllResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testBrandsCreate() {
+            displayLoading('brandCreateResponse');
+            const name = document.getElementById('brandName').value;
+            
+            if (!name.trim()) {
+                displayResponse('brandCreateResponse', 'ERROR', { error: 'Brand name is required' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/brands`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                const data = await response.json();
+                displayResponse('brandCreateResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('brandCreateResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testBrandsCreateWithImage() {
+            displayLoading('brandCreateImageResponse');
+            const name = document.getElementById('brandNameImg').value;
+            const fileInput = document.getElementById('brandImageFile');
+            
+            if (!name.trim()) {
+                displayResponse('brandCreateImageResponse', 'ERROR', { error: 'Brand name is required' }, true);
+                return;
+            }
+
+            if (!fileInput.files.length) {
+                displayResponse('brandCreateImageResponse', 'ERROR', { error: 'Brand image is required' }, true);
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('image', fileInput.files[0]);
+
+                const response = await fetch(`${API_BASE}/brands/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                displayResponse('brandCreateImageResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('brandCreateImageResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testBrandsUpdate() {
+            displayLoading('brandUpdateResponse');
+            const id = document.getElementById('brandUpdateId').value;
+            const name = document.getElementById('brandUpdateName').value;
+            
+            if (!id.trim() || !name.trim()) {
+                displayResponse('brandUpdateResponse', 'ERROR', { error: 'Brand ID and Name are required' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/brands/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                const data = await response.json();
+                displayResponse('brandUpdateResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('brandUpdateResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testBrandsUpdateWithImage() {
+            displayLoading('brandUpdateImageResponse');
+            const id = document.getElementById('brandUpdateIdImg').value;
+            const name = document.getElementById('brandUpdateNameImg').value;
+            const fileInput = document.getElementById('brandUpdateImageFile');
+            
+            if (!id.trim() || !name.trim()) {
+                displayResponse('brandUpdateImageResponse', 'ERROR', { error: 'Brand ID and Name are required' }, true);
+                return;
+            }
+
+            if (!fileInput.files.length) {
+                displayResponse('brandUpdateImageResponse', 'ERROR', { error: 'Brand image is required' }, true);
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('image', fileInput.files[0]);
+
+                const response = await fetch(`${API_BASE}/brands/${id}/upload`, {
+                    method: 'PUT',
+                    body: formData
+                });
+                const data = await response.json();
+                displayResponse('brandUpdateImageResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('brandUpdateImageResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testBrandsDelete() {
+            displayLoading('brandDeleteResponse');
+            const id = document.getElementById('brandDeleteId').value;
+            
+            if (!id.trim()) {
+                displayResponse('brandDeleteResponse', 'ERROR', { error: 'Brand ID is required' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/brands/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                displayResponse('brandDeleteResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('brandDeleteResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        // ===== MOTORCYCLES API =====
+        async function testMotorcyclesGetAll() {
+            displayLoading('motorcycleGetAllResponse');
+            try {
+                const response = await fetch(`${API_BASE}/motorcycles`);
+                const data = await response.json();
+                displayResponse('motorcycleGetAllResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('motorcycleGetAllResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testMotorcyclesCreate() {
+            displayLoading('motorcycleCreateResponse');
+            const dataStr = document.getElementById('motorcycleCreateData').value;
+            
+            if (!dataStr.trim()) {
+                displayResponse('motorcycleCreateResponse', 'ERROR', { error: 'Motorcycle data is required' }, true);
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(dataStr);
+                const response = await fetch(`${API_BASE}/motorcycles`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                displayResponse('motorcycleCreateResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('motorcycleCreateResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testMotorcyclesCreateWithImage() {
+            displayLoading('motorcycleCreateImageResponse');
+            const name = document.getElementById('motorcycleNameImg').value;
+            const brandId = document.getElementById('motorcycleBrandIdImg').value;
+            const year = document.getElementById('motorcycleYearImg').value;
+            const fileInput = document.getElementById('motorcycleImageFile');
+            
+            if (!name.trim() || !brandId || !year) {
+                displayResponse('motorcycleCreateImageResponse', 'ERROR', { error: 'All fields are required' }, true);
+                return;
+            }
+
+            if (!fileInput.files.length) {
+                displayResponse('motorcycleCreateImageResponse', 'ERROR', { error: 'Motorcycle image is required' }, true);
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('brand_id', brandId);
+                formData.append('year', year);
+                formData.append('image', fileInput.files[0]);
+
+                const response = await fetch(`${API_BASE}/motorcycles/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                displayResponse('motorcycleCreateImageResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('motorcycleCreateImageResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testMotorcyclesUpdate() {
+            displayLoading('motorcycleUpdateResponse');
+            const id = document.getElementById('motorcycleUpdateId').value;
+            const dataStr = document.getElementById('motorcycleUpdateData').value;
+            
+            if (!id.trim() || !dataStr.trim()) {
+                displayResponse('motorcycleUpdateResponse', 'ERROR', { error: 'Motorcycle ID and Data are required' }, true);
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(dataStr);
+                const response = await fetch(`${API_BASE}/motorcycles/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                displayResponse('motorcycleUpdateResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('motorcycleUpdateResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testMotorcyclesUpdateWithImage() {
+            displayLoading('motorcycleUpdateImageResponse');
+            const id = document.getElementById('motorcycleUpdateIdImg').value;
+            const name = document.getElementById('motorcycleUpdateNameImg').value;
+            const fileInput = document.getElementById('motorcycleUpdateImageFile');
+            
+            if (!id.trim() || !name.trim()) {
+                displayResponse('motorcycleUpdateImageResponse', 'ERROR', { error: 'Motorcycle ID and Name are required' }, true);
+                return;
+            }
+
+            if (!fileInput.files.length) {
+                displayResponse('motorcycleUpdateImageResponse', 'ERROR', { error: 'Motorcycle image is required' }, true);
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('image', fileInput.files[0]);
+
+                const response = await fetch(`${API_BASE}/motorcycles/${id}/upload`, {
+                    method: 'PUT',
+                    body: formData
+                });
+                const data = await response.json();
+                displayResponse('motorcycleUpdateImageResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('motorcycleUpdateImageResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testMotorcyclesDelete() {
+            displayLoading('motorcycleDeleteResponse');
+            const id = document.getElementById('motorcycleDeleteId').value;
+            
+            if (!id.trim()) {
+                displayResponse('motorcycleDeleteResponse', 'ERROR', { error: 'Motorcycle ID is required' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/motorcycles/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                displayResponse('motorcycleDeleteResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('motorcycleDeleteResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        // ===== REVIEWS API =====
+        async function testReviewsGetAll() {
+            displayLoading('reviewGetAllResponse');
+            try {
+                const response = await fetch(`${API_BASE}/reviews`);
+                const data = await response.json();
+                displayResponse('reviewGetAllResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('reviewGetAllResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testReviewsCreate() {
+            displayLoading('reviewCreateResponse');
+            const dataStr = document.getElementById('reviewCreateData').value;
+            
+            if (!dataStr.trim()) {
+                displayResponse('reviewCreateResponse', 'ERROR', { error: 'Review data is required' }, true);
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(dataStr);
+                const response = await fetch(`${API_BASE}/reviews`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                displayResponse('reviewCreateResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('reviewCreateResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testReviewsUpdate() {
+            displayLoading('reviewUpdateResponse');
+            const id = document.getElementById('reviewUpdateId').value;
+            const dataStr = document.getElementById('reviewUpdateData').value;
+            
+            if (!id.trim() || !dataStr.trim()) {
+                displayResponse('reviewUpdateResponse', 'ERROR', { error: 'Review ID and Data are required' }, true);
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(dataStr);
+                const response = await fetch(`${API_BASE}/reviews/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                displayResponse('reviewUpdateResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('reviewUpdateResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+
+        async function testReviewsDelete() {
+            displayLoading('reviewDeleteResponse');
+            const id = document.getElementById('reviewDeleteId').value;
+            
+            if (!id.trim()) {
+                displayResponse('reviewDeleteResponse', 'ERROR', { error: 'Review ID is required' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/reviews/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                displayResponse('reviewDeleteResponse', response.status, data, !response.ok);
+            } catch (error) {
+                displayResponse('reviewDeleteResponse', 'ERROR', { error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+</html>
